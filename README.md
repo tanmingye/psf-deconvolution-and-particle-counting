@@ -19,7 +19,7 @@ A reproducible, training-free classical computer vision pipeline with automated 
 ![Restoration Results](assets/result_restoration.png)
 
 
-*Progressive restoration from blurred grayscale input to Wiener-initialized TV-RL deconvolution, background flattening, line top-hat enhancement, and final output. Estimated anisotropic Gaussian PSF: $\sigma_x = 3.00,\ \sigma_y = 3.00$ ($21 \times 21$ kernel).*
+*Progressive restoration from blurred grayscale input to Wiener-initialized TV-RL deconvolution, background flattening, line top-hat enhancement, and final output. Estimated anisotropic Gaussian PSF: σx = 3.00, σy = 3.00 (21 × 21 kernel).*
 
 ### 2. Overlapping Particle Segmentation & Counting
 
