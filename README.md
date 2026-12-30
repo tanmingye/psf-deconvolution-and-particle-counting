@@ -47,13 +47,17 @@ flowchart LR
     H --> I["Hole Repair, Guided Filter & Tone Adjustment"]
     I --> J["Final Enhanced Image"]
 ```
+<img width="421" height="66" alt="image" src="https://github.com/user-attachments/assets/0a64d8cc-dc29-4c10-bf48-9a5c4e9f022a" />
 
 Under the linear, spatially invariant degradation model $g(x, y) = (h * f)(x, y) + n(x, y)$:
 
 - **Sub-Pixel Crosshair Localization**: Crops the bottom-right calibration ROI (`ROI_SIZE`), upsamples (`TM_SCALE`), and locates the crosshair center $(c_x, c_y)$ via Normalized Cross-Correlation (`cv2.TM_CCOEFF_NORMED`).
 - **Two-Stage Anisotropic PSF Estimation**: Parameterizes $h(x, y)$ as a normalized 2D anisotropic Gaussian with parameters $(\sigma_x, \sigma_y)$ and performs a coarse-to-fine grid search minimizing linearly aligned MSE:
   $$\text{MSE}(\sigma_x, \sigma_y) = \frac{1}{N} \left\| p - (a\hat{p} + b) \right\|_2^2, \quad \hat{p}(\sigma_x, \sigma_y) = s * h(\sigma_x, \sigma_y)$$
-- **Regularized Non-Blind Deconvolution**: Applies Non-Local Means (NLM) pre-denoising and edge tapering, initializes via frequency-domain Wiener filtering ($\hat{F}(\omega) = \frac{H^*(\omega)}{|H(\omega)|^2 + K} G(\omega)$), and refines with multiplicative Richardson–Lucy updates regularized periodically by Chambolle Total Variation denoising and ratio clipping (`RL_MAX_RATIO`) to suppress ringing and noise amplification.
+- **Regularized Non-Blind Deconvolution**: Applies Non-Local Means (NLM) pre-denoising and edge tapering, initializes via frequency-domain Wiener filtering:
+  $$\hat{F}(\omega) = \frac{H^*(\omega)}{|H(\omega)|^2 + K} G(\omega)$$
+  and refines with multiplicative Richardson–Lucy updates regularized periodically by Chambolle Total Variation denoising with ratio clipping (`RL_MAX_RATIO`) to suppress ringing and noise amplification.
+
 - **Structure-Selective Vascular Enhancement**: Computes fine- and full-scale Frangi vesselness soft masks ($w \in [0, 1]$) to constrain enhancement to tubular structures—combining vessel-weighted morphological background flattening, multi-directional Gabor and multi-angle line top-hat filtering, pepper/hole repair, guided-filter background suppression, and edge-restricted sharpening with CLAHE and Gamma correction.
 
 ### Module 2: Adaptive Segmentation & Equivalent-Circle Counting
@@ -91,7 +95,7 @@ Under the linear, spatially invariant degradation model $g(x, y) = (h * f)(x, y)
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<tanmingye>/psf-deconvolution-and-particle-counting.git
+git clone https://github.com/tanmingye/psf-deconvolution-and-particle-counting.git
 cd psf-deconvolution-and-particle-counting
 
 # 2. Install dependencies (use requirements.lock for exact pinned versions)
@@ -104,7 +108,8 @@ python restoration_pipeline.py
 python particle_counting.py
 
 # 5. Run reproducible test suite
-pytest tests/
+python -m unittest discover -s tests -v
+
 ```
 
 ---
